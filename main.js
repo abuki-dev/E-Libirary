@@ -15,9 +15,9 @@
 //removing the book must lead to remove teh book from the storage
 //recycle Bin to show recently deleted Books for few days
 
-//1.1 info of Book Check Duplicate Books before save Editioon alowed for same book + quntity
-//1.2 Grid Boock lists update witout refreshing
-//1.3 soft Delete (Allowed recycle Bin) Delete asks quantoty
+////1.1 info of Book Check Duplicate Books before save Editioon allowed for same book + quntity
+////1.2 Grid Boock lists update witout refreshing
+//+1.3 soft Delete (Allowed recycle Bin) Delete asks quantoty
 //2.1 Slide Bar for recently Added Books
 //2.2 finder on input at search Bar
 //3.1 Recycle Bin Pannel recently Deeletd Books
@@ -27,7 +27,7 @@
 //4.2 there must be default boks on the library
 
 //start
-//Night 1 Do CRUD
+////Night 1 Do CRUD
 
 //user cliced add Boock button
 //the form appeared
@@ -47,7 +47,6 @@ book_Form.addEventListener("submit", (event) => {
   } else {
     storeNewBook(book_Form, BOOKS);
   }
-  display_Books();
 });
 
 function storeNewBook(newBook, BOOKS) {
@@ -71,6 +70,8 @@ function storeNewBook(newBook, BOOKS) {
 
   if (isDuplicate) {
     isDuplicate.Quantity += +quantity.value;
+    //Live update the currunt card
+    liveUpdate(isDuplicate);
     addToRecent(isDuplicate);
   } else {
     let book = creatBoock(
@@ -83,20 +84,23 @@ function storeNewBook(newBook, BOOKS) {
 
     book.id = generateId(array_Of_Books) || 1;
     addToRecent(book);
+    //cereating new Book cared
+    createBookUi(book);
 
     array_Of_Books.push(book);
   }
   //finaly let us store TheBoocks
   localStorage.setItem("library_books", JSON.stringify(array_Of_Books));
-  //TO Do diaplay All books after storing
+
   newBook.reset();
+
   return;
 }
 
 function creatBoock(Author, Title, Published_Date, Quantity, Edition) {
   return {
-    Author,
-    Title,
+    Author: correctCase(Author),
+    Title: correctCase(Title),
     Published_Date,
     Quantity: +Quantity,
     Edition,
@@ -129,77 +133,40 @@ function addToRecent(currunt) {
   return;
 }
 
-//Display
+////Display
 
-//fisrt get the Books passed to us
-//Fore each Boock create div card add class name .card to it
-//then ad the specified datas Title authos and soon
-// appeand them at the Container
+////fisrt get the Books passed to us
+////Fore each Boock create div card add class name .card to it
+////then ad the specified datas Title authos and soon
+//// appeand them at the Container
 
 function display_Books() {
-  let container = document.getElementById("container");
-  container.innerHTML = "";
   let books = localStorage.getItem("library_books") || "[]";
-  JSON.parse(books).forEach(
-    ({ Title, Author, Quantity, Edition, Published_Date, id }) => {
-      let card = document.createElement("div");
-      card.classList.add("Bookcard");
-      card.setAttribute("Book-Id", id);
-      //we may need aditional Divs for now those are enogh
 
-      let bookTitle = document.createElement("h2");
-      bookTitle.classList.add("title");
-      bookTitle.textContent = Title;
-
-      let bookAuthor = document.createElement("span");
-      bookAuthor.classList.add("author");
-      bookAuthor.textContent = Author;
-
-      let bookPub_Date = document.createElement("span");
-      bookPub_Date.classList.add("pulbish_date");
-      bookPub_Date.textContent = Published_Date;
-
-      let bookEditiion = document.createElement("span");
-      bookEditiion.classList.add("edition");
-      bookEditiion.textContent = Edition;
-
-      let bookQuantity = document.createElement("span");
-      bookQuantity.classList.add("quantity");
-      bookQuantity.textContent = Quantity;
-
-      let button = document.createElement("button");
-      button.toggleAttribute("update");
-      button.textContent = "Update";
-      card.append(
-        bookTitle,
-        bookAuthor,
-        bookPub_Date,
-        bookEditiion,
-        bookQuantity,
-        button,
-      );
-
-      container.append(card);
-    },
-  );
+  JSON.parse(books).forEach((Bookitems) => {
+    createBookUi(Bookitems);
+  });
   return;
 }
 
-//Update
-//user clicks Update Button
-//add eventlistner to the Container
-//find the closest bookcard
-//then  find the parents chidern tiltle autor and soson then display them at the form
+////Update
+////user clicks Update Button
+////add eventlistner to the Container
+////find the closest bookcard
+////then  find the parents chidern tiltle autor and soson then display them at the form
 
 document.getElementById("container").addEventListener("click", (event) => {
   event.preventDefault();
   event.stopImmediatePropagation();
   let cliked = event.target;
+  console.log(cliked.tagName);
+  if (cliked.tagName != "BUTTON") return;
 
   if (cliked.hasAttribute("update")) {
     updateBookinfo(cliked.closest(".Bookcard"));
+  } else if (cliked.hasAttribute("delete")) {
+    recycleBinRender(cliked.closest(".Bookcard"));
   }
-  return;
 });
 
 function updateBookinfo(bookCard) {
@@ -222,7 +189,7 @@ function updateBookinfo(bookCard) {
   pub_date.value = bookCard.querySelector(".pulbish_date").textContent;
 
   let quantity = emptyForm.querySelector(".quantity");
-  quantity.value = bookCard.querySelector(".quantity").textContent;
+  quantity.value = +bookCard.querySelector(".quantity").textContent;
 
   let edition = emptyForm.querySelector(".edition");
   edition.value = bookCard.querySelector(".edition").textContent;
@@ -256,30 +223,189 @@ function updateThenstore(boockForm, BOOKS) {
   bookToUpdate.Author = author.value;
   bookToUpdate.Title = title.value;
   bookToUpdate.Edition = edition.value;
-  bookToUpdate.Quantity = quantity.value;
+  bookToUpdate.Quantity = +quantity.value;
   bookToUpdate.Published_Date = pub_date.value;
   //safely store Back
   localStorage.setItem("library_books", JSON.stringify(array_Of_Books));
 
-  //Here funtion to update the cliked 
-
-
-
+  //Here funtion to update the cliked
+  liveUpdate(bookToUpdate);
 
   //resete the form and related Data
   boockForm.reset();
   boockForm.toggleAttribute("updating");
   boockForm.removeAttribute("bookId");
+
+  return;
+}
+// Run this when the page loads or inside your setup code
+function limitFormDate() {
+  const dateInput = document.querySelector("#bookForm .pulbish_date");
+
+  // Get today's local date components
+  const today = new Date();
+  const year = today.getFullYear();
+  // Months are 0-indexed, pad with a leading zero if under 10
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  // Format to YYYY-MM-DD
+  const maxDate = `${year}-${month}-${day}`;
+
+  // Set the native max attribute
+  dateInput.setAttribute("max", maxDate);
+}
+
+function correctCase(text) {
+  let ifarray = text.split(" ").reduce((arr, element) => {
+    element = element.at(0).toUpperCase() + element.slice(1);
+
+    arr.push(element);
+
+    return arr;
+  }, []);
+
+  return ifarray.join(" ");
+}
+
+// // Things to fix
+// //display only onload from the local storage --Done
+// //when adding new book append at the container --
+// //when updating locate the cliked and update teh cliked text conetnts instade of refreshing --Done
+// //updating logic must be enhanced --80% done
+// //Uppercase the author and the Title names  --done
+
+////--Done
+////locate cliked id
+// //then pass the cliked id to the form to fill values
+//// fill values then wehn clicked submit get  the id then
+////from the container locate that id then update values no refreshing
+
+function liveUpdate({ Author, Title, Published_Date, Quantity, Edition, id }) {
+  let mainCard = document.getElementById("container");
+  let liveBookcard = mainCard.querySelector(`[book-id="${id}"]`);
+
+  let author = liveBookcard.querySelector(".author");
+  author.textContent = Author;
+
+  let title = liveBookcard.querySelector(".title");
+  title.textContent = Title;
+
+  let pub_date = liveBookcard.querySelector(".pulbish_date");
+  pub_date.textContent = Published_Date;
+
+  let quantity = liveBookcard.querySelector(".quantity");
+  quantity.textContent = Quantity;
+
+  let edition = liveBookcard.querySelector(".edition");
+  edition.textContent = Edition;
+
   return;
 }
 
-//Things to fix
-//display only onload from the local storage
-//when adding new book append at the container
-//when updating locate the cliked and update teh cliked text conetnts instade of refreshing
-//updating logic must be enhanced
-//
-//locate cliked id
-//then pass the cliked id to the form to fill values
-//fill values then wehn clicked submit get  the id then
-//from the container locate that id then update values no refreshing
+function createBookUi({
+  Title,
+  Author,
+  Quantity,
+  Edition,
+  Published_Date,
+  id,
+}) {
+  let container = document.getElementById("container");
+
+  let curruntCard = document.createElement("div");
+
+  curruntCard.classList.add("Bookcard");
+  curruntCard.setAttribute("Book-Id", id);
+
+  let bookTitle = document.createElement("h2");
+  bookTitle.classList.add("title");
+  bookTitle.textContent = Title;
+
+  let bookAuthor = document.createElement("span");
+  bookAuthor.classList.add("author");
+  bookAuthor.textContent = Author;
+
+  let bookPub_Date = document.createElement("span");
+  bookPub_Date.classList.add("pulbish_date");
+  bookPub_Date.textContent = Published_Date;
+
+  let bookEditiion = document.createElement("span");
+  bookEditiion.classList.add("edition");
+  bookEditiion.textContent = Edition;
+
+  let bookQuantity = document.createElement("span");
+  bookQuantity.classList.add("quantity");
+  bookQuantity.textContent = Quantity;
+
+  let button = document.createElement("button");
+  button.toggleAttribute("update");
+  button.textContent = "Update";
+
+  let delteButoon = document.createElement("button");
+  delteButoon.toggleAttribute("delete");
+  delteButoon.textContent = "Delete";
+
+  curruntCard.append(
+    bookTitle,
+    bookAuthor,
+    bookPub_Date,
+    bookEditiion,
+    bookQuantity,
+    button,
+    delteButoon,
+  );
+
+  container.append(curruntCard);
+
+  return;
+}
+
+//recycle Bin at local storage
+//when funtion called
+//get deleted books
+//get also the lobraribooks
+//find the item that is cliked on the storage
+//splice the boock from storage uing find indesx
+//add the founded book to the recycle binn
+//? self distruct logic soon
+
+function recycleBinRender(clikedCard) {
+  let bookId = clikedCard.getAttribute("book-id");
+  let recyleBinBooks = localStorage.getItem("Recycle Bin") || "[]";
+  let libraryBooks = localStorage.getItem("library_books") || "[]";
+
+  let array_Of_Books = JSON.parse(libraryBooks);
+  let array_of_Deleted = JSON.parse(recyleBinBooks);
+
+  let bookToDelete = array_Of_Books.find(({ id }) => {
+    return id == bookId;
+  });
+
+  //? here if the bbok to delete is not founded alert message telling teh usre to refresh
+  //? set self distract later now just store to recycle bin
+  let indexofBook = array_Of_Books.findIndex(({ id }) => {
+    return id == bookId;
+  });
+
+  array_Of_Books.splice(indexofBook, 1);
+
+  //after removing teh currunt book let at atorage let us push to recycle bin
+
+  array_of_Deleted.unshift(bookToDelete);
+
+  //now let us store back to storage and remove teh card cliked
+
+  localStorage.setItem("library_books", JSON.stringify(array_Of_Books));
+  localStorage.setItem("Recycle Bin", JSON.stringify(array_of_Deleted));
+
+  clikedCard.remove();
+  return;
+}
+
+//slef destruct
+//at books set peroperies to date now
+//wehn loading
+//updateordelate
+//creat funtion that cteaes new date now
+// if the dffrence /1000*60*60*24*30 maths floor is greter tah or equal to 5 remove teh book permanently
