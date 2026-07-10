@@ -47,7 +47,7 @@ book_Form.addEventListener("submit", (event) => {
   } else {
     storeNewBook(book_Form, BOOKS);
   }
-  display_Books(BOOKS);
+  display_Books();
 });
 
 function storeNewBook(newBook, BOOKS) {
@@ -59,49 +59,46 @@ function storeNewBook(newBook, BOOKS) {
 
   let array_Of_Books = JSON.parse(BOOKS);
 
-  //let us Use foreach to chek duplicate Titl+Author+Eition
+  //let us Use foreach to chek duplicate Titl+Author+Eition using find
   // if Founded add currunt quantity then toggle isexist
   //else if not exist creat new boock then store
 
-  let isExist = false;
-  array_Of_Books.forEach(({ Title, Quantity, Author, Edition }) => {
-    if (
-      Title == title.value &&
-      Author == author.value &&
-      Edition == edition.value
-    ) {
-      Quantity += quantity.value;
-      isExist = true;
-    }
+  let isDuplicate = array_Of_Books.find(({ Title, Author, Edition }) => {
+    return (
+      Title == title.value && Author == author.value && Edition == edition.value
+    );
   });
 
-  if (isExist == false) {
+  if (isDuplicate) {
+    isDuplicate.Quantity += +quantity.value;
+    addToRecent(isDuplicate);
+  } else {
     let book = creatBoock(
       author.value,
       title.value,
       pub_date.value,
       quantity.value,
-      edition,
-      value,
+      edition.value,
     );
 
     book.id = generateId(array_Of_Books) || 1;
+    addToRecent(book);
 
     array_Of_Books.push(book);
   }
   //finaly let us store TheBoocks
   localStorage.setItem("library_books", JSON.stringify(array_Of_Books));
   //TO Do diaplay All books after storing
-
+  newBook.reset();
   return;
 }
 
-function creatBoock(Author, Title, pub_date, Quantity, Edition) {
+function creatBoock(Author, Title, Published_Date, Quantity, Edition) {
   return {
     Author,
     Title,
-    Published_Date: pub_date,
-    Quantity,
+    Published_Date,
+    Quantity: +Quantity,
     Edition,
   };
 }
@@ -114,7 +111,7 @@ function generateId(books) {
   return (
     books.reduce((maxId, { id }) => {
       return Math.max(maxId, id);
-    }) + 1
+    }, 0) + 1
   );
 }
 
@@ -132,15 +129,17 @@ function addToRecent(currunt) {
   return;
 }
 
-//Disoplay
+//Display
 
 //fisrt get the Books passed to us
 //Fore each Boock create div card add class name .card to it
 //then ad the specified datas Title authos and soon
 // appeand them at the Container
 
-function display_Books(books) {
-  let container = document.getElementById("#books-grd");
+function display_Books() {
+  let container = document.getElementById("container");
+  container.innerHTML = "";
+  let books = localStorage.getItem("library_books") || "[]";
   JSON.parse(books).forEach(
     ({ Title, Author, Quantity, Edition, Published_Date, id }) => {
       let card = document.createElement("div");
@@ -157,7 +156,7 @@ function display_Books(books) {
       bookAuthor.textContent = Author;
 
       let bookPub_Date = document.createElement("span");
-      bookPub_Date.classList.add("publision");
+      bookPub_Date.classList.add("pulbish_date");
       bookPub_Date.textContent = Published_Date;
 
       let bookEditiion = document.createElement("span");
@@ -165,19 +164,25 @@ function display_Books(books) {
       bookEditiion.textContent = Edition;
 
       let bookQuantity = document.createElement("span");
-      bookQuantity.classList.add("qunatity");
+      bookQuantity.classList.add("quantity");
       bookQuantity.textContent = Quantity;
+
+      let button = document.createElement("button");
+      button.toggleAttribute("update");
+      button.textContent = "Update";
       card.append(
         bookTitle,
         bookAuthor,
         bookPub_Date,
         bookEditiion,
         bookQuantity,
+        button,
       );
 
       container.append(card);
     },
   );
+  return;
 }
 
 //Update
@@ -191,9 +196,10 @@ document.getElementById("container").addEventListener("click", (event) => {
   event.stopImmediatePropagation();
   let cliked = event.target;
 
-  if (cliked.id == "update") {
-    updateBookinfo(cliked.closest(".bookcard"));
+  if (cliked.hasAttribute("update")) {
+    updateBookinfo(cliked.closest(".Bookcard"));
   }
+  return;
 });
 
 function updateBookinfo(bookCard) {
@@ -207,21 +213,19 @@ function updateBookinfo(bookCard) {
   //we will find the book with id in storage then we store again
 
   let author = emptyForm.querySelector(".author");
-  author.textContent = bookCard.querySelector(".author").textContent;
+  author.value = bookCard.querySelector(".author").textContent;
 
   let title = emptyForm.querySelector(".title");
-  title.textContent = bookCard.querySelector(".title").textContent;
+  title.value = bookCard.querySelector(".title").textContent;
 
   let pub_date = emptyForm.querySelector(".pulbish_date");
-  pub_date.value = new Date(
-    bookCard.querySelector(".pulbish_date").textContent,
-  );
+  pub_date.value = bookCard.querySelector(".pulbish_date").textContent;
 
   let quantity = emptyForm.querySelector(".quantity");
-  quantity.textContent = bookCard.querySelector(".quantity").textContent;
+  quantity.value = bookCard.querySelector(".quantity").textContent;
 
   let edition = emptyForm.querySelector(".edition");
-  edition.textContent = bookCard.querySelector(".edition").textContent;
+  edition.value = bookCard.querySelector(".edition").textContent;
 
   emptyForm.setAttribute("bookId", bookCard.getAttribute("Book-Id"));
 
@@ -233,7 +237,49 @@ function updateThenstore(boockForm, BOOKS) {
   //first get attribute book id
   //parse arraysData
   //then filter out at the Book from  parsed array using the id
-  // at the Bookform ge values then updat teh currunt boock
+  // at the Bookform get values then update the currunt boock
   //set items back to local storage
+
+  let bookId = boockForm.getAttribute("bookId");
+  let array_Of_Books = JSON.parse(BOOKS);
+
+  let bookToUpdate = array_Of_Books.find(({ id }) => {
+    return id == bookId;
+  });
+
+  let author = boockForm.querySelector(".author");
+  let title = boockForm.querySelector(".title");
+  let pub_date = boockForm.querySelector(".pulbish_date");
+  let quantity = boockForm.querySelector(".quantity");
+  let edition = boockForm.querySelector(".edition");
+
+  bookToUpdate.Author = author.value;
+  bookToUpdate.Title = title.value;
+  bookToUpdate.Edition = edition.value;
+  bookToUpdate.Quantity = quantity.value;
+  bookToUpdate.Published_Date = pub_date.value;
+  //safely store Back
+  localStorage.setItem("library_books", JSON.stringify(array_Of_Books));
+
+  //Here funtion to update the cliked 
+
+
+
+
+  //resete the form and related Data
+  boockForm.reset();
+  boockForm.toggleAttribute("updating");
+  boockForm.removeAttribute("bookId");
   return;
 }
+
+//Things to fix
+//display only onload from the local storage
+//when adding new book append at the container
+//when updating locate the cliked and update teh cliked text conetnts instade of refreshing
+//updating logic must be enhanced
+//
+//locate cliked id
+//then pass the cliked id to the form to fill values
+//fill values then wehn clicked submit get  the id then
+//from the container locate that id then update values no refreshing
