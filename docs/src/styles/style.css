@@ -1,0 +1,572 @@
+:root {
+  --shell-max: 1100px;
+  --row-grid: minmax(0, 2.5fr) minmax(0, 1.8fr) minmax(0, 1.2fr)
+    minmax(0, 1.8fr) minmax(0, 1.2fr) 110px 110px;
+  --row-gap: 16px;
+  --row-padding: 14px 24px;
+  --fs-head: 0.75rem;
+  --fs-title: 1rem;
+  --fs-body: 0.9rem;
+  --fs-meta: 0.85rem;
+  --fs-badge: 0.75rem;
+  --fs-btn: 0.8rem;
+  --badge-pad: 5px 10px;
+  --btn-pad: 8px 0;
+  --head-track: 1px;
+  --edition-suffix: " Ed.";
+  --date-prefix: "📅 ";
+  --qty-prefix: "Qty: ";
+  --navy: #1a3050;
+  --border: #e2e8f0;
+  --muted: #64748b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px 20px 40px;
+  background: #f8fafc;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--navy);
+}
+
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  width: 100%;
+  max-width: var(--shell-max);
+  margin: 0 auto 20px;
+}
+
+.nav-here {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.nav-here strong {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nav-btn {
+  padding: 9px 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.nav-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.nav-btn-bin {
+  color: #fff;
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+.nav-btn-bin:hover {
+  color: #fff;
+  background: #0f1d32;
+  border-color: #0f1d32;
+}
+
+.nav-btn-active {
+  pointer-events: none;
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.nav-btn-bin.nav-btn-active {
+  background: #243f66;
+  border-color: #243f66;
+  color: #fff;
+}
+
+/* --- form --- */
+.form-card {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin: 0 auto 32px;
+  padding: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.form-title {
+  margin: 0;
+  padding: 18px 24px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--navy);
+  border-bottom: 3px solid #243f66;
+}
+
+#bookForm {
+  padding: 24px 24px 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+
+#bookForm :is(.author, .title, .quantity, .edition, .pulbish_date) {
+  width: 100%;
+  padding: 11px 13px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--navy);
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+#bookForm
+  :is(.author, .title, .quantity, .edition, .pulbish_date)::placeholder {
+  color: #94a3b8;
+}
+
+#bookForm :is(.author, .title, .quantity, .edition, .pulbish_date):focus {
+  background: #fff;
+  border-color: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(26, 48, 80, 0.08);
+}
+
+#bookForm .pulbish_date {
+  font-family: monospace;
+  max-width: 280px;
+}
+
+.submit-btn {
+  display: block;
+  width: auto;
+  min-width: 140px;
+  margin: 22px 0 0 auto;
+  padding: 11px 28px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: #fff;
+  background: var(--navy);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+
+.submit-btn:hover {
+  background: #0f1d32;
+  transform: translateY(-1px);
+}
+
+/* --- book list shell --- */
+.book-list-shell {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin: 0 auto;
+}
+
+.sort-table-header,
+#container {
+  width: 100%;
+}
+
+.sort-table-header tr,
+.Bookcard {
+  display: grid;
+  grid-template-columns: var(--row-grid);
+  align-items: center;
+  gap: var(--row-gap);
+  width: 100%;
+  padding: var(--row-padding);
+}
+
+.sort-table-header {
+  display: block;
+  margin-top: 0;
+  background: var(--navy);
+  border: none;
+  border-radius: 8px 8px 0 0;
+}
+
+.sort-table-header thead {
+  display: block;
+  width: 100%;
+}
+
+.sort-table-header th {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.sort-th,
+.sort-actions-label {
+  font-size: var(--fs-head);
+  font-weight: 600;
+  letter-spacing: var(--head-track);
+  text-transform: uppercase;
+}
+
+.sort-th {
+  color: rgba(255, 255, 255, 0.8);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.sort-th:hover {
+  color: #fff;
+}
+.sort-th::after {
+  content: "↕";
+  font-size: 0.7rem;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.sort-by-label {
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-right: 4px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.sort-actions-label {
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+  grid-column: 6 / 8;
+}
+
+#container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0 20px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+}
+
+.Bookcard {
+  position: relative !important;
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.Bookcard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+  border-color: #cbd5e1;
+}
+
+.Bookcard::before,
+.Bookcard::after {
+  display: none !important;
+}
+
+.Bookcard :is(.title, .author, .edition, .pulbish_date, .quantity, button) {
+  min-width: 0;
+  grid-row: 1;
+}
+
+.Bookcard :is(.title, .author) {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.Bookcard .title {
+  grid-column: 1;
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+.Bookcard .author {
+  grid-column: 2;
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+
+.Bookcard :is(.edition, .quantity) {
+  padding: var(--badge-pad) !important;
+  border-radius: 6px;
+  margin: 0 !important;
+  justify-self: start;
+}
+
+.Bookcard .edition {
+  grid-column: 3;
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid var(--border);
+}
+
+.Bookcard .edition::after {
+  content: var(--edition-suffix);
+}
+
+.Bookcard .pulbish_date {
+  grid-column: 4;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-family: monospace;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+}
+
+.Bookcard .pulbish_date::before {
+  content: var(--date-prefix);
+}
+
+.Bookcard .quantity {
+  grid-column: 5;
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.Bookcard .quantity::before {
+  content: var(--qty-prefix);
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.Bookcard button {
+  border: none;
+  width: 100%;
+  margin: 0 !important;
+  padding: var(--btn-pad) !important;
+  font-size: var(--fs-btn);
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.Bookcard button[update] {
+  grid-column: 6;
+  background: var(--navy);
+  color: #fff;
+}
+.Bookcard button[update]:hover {
+  background: #0f1d32;
+}
+.Bookcard button[delete] {
+  grid-column: 7;
+  background: #fee2e2;
+  color: #ef4444;
+  border: 1px solid #fecaca;
+}
+.Bookcard button[delete]:hover {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
+
+@media (max-width: 900px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --row-grid: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr)
+      minmax(0, 1fr) 88px 88px;
+    --row-gap: 12px;
+    --row-padding: 12px 16px;
+    --fs-head: 0.68rem;
+    --fs-title: 0.95rem;
+    --fs-body: 0.82rem;
+    --fs-meta: 0.82rem;
+    --fs-btn: 0.75rem;
+    --btn-pad: 7px 0;
+    --head-track: 0.5px;
+  }
+  body {
+    padding: 24px 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --row-grid: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 0.9fr)
+      minmax(0, 1.4fr) minmax(0, 0.9fr) 62px 62px;
+    --row-gap: 6px;
+    --row-padding: 10px 8px;
+    --fs-head: 0.58rem;
+    --fs-title: 0.78rem;
+    --fs-body: 0.72rem;
+    --fs-meta: 0.65rem;
+    --fs-badge: 0.62rem;
+    --fs-btn: 0.62rem;
+    --badge-pad: 3px 6px;
+    --btn-pad: 5px 2px;
+    --head-track: 0;
+    --edition-suffix: "";
+    --date-prefix: "";
+    --qty-prefix: "Q:";
+  }
+  body {
+    padding: 12px 6px;
+  }
+  #bookForm {
+    padding: 18px 16px 16px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .submit-btn {
+    width: 100%;
+    margin-left: 0;
+  }
+  #container {
+    gap: 8px;
+    padding: 10px 0 14px;
+  }
+  .sort-th {
+    gap: 3px;
+  }
+  .sort-th::after {
+    display: none;
+  }
+  .navbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .nav-links {
+    justify-content: stretch;
+  }
+  .nav-btn {
+    flex: 1;
+    text-align: center;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --row-grid: minmax(0, 1.8fr) minmax(0, 1.2fr) minmax(0, 0.75fr)
+      minmax(0, 1.2fr) minmax(0, 0.75fr) 50px 50px;
+    --row-gap: 4px;
+    --row-padding: 8px 6px;
+    --fs-head: 0.52rem;
+    --fs-title: 0.7rem;
+    --fs-body: 0.65rem;
+    --fs-meta: 0.58rem;
+    --fs-badge: 0.58rem;
+    --fs-btn: 0.55rem;
+    --btn-pad: 4px 1px;
+  }
+  body {
+    padding: 8px 4px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-group.full-width {
+    grid-column: 1;
+  }
+  #bookForm .pulbish_date {
+    max-width: none;
+  }
+  .nav-links {
+    flex-direction: column;
+  }
+}
+
+.form-card:focus-within {
+  /* Scale up the parent card slightly */
+  transform: scale(1.02);
+
+  /* Deepen shadows and shift border color to highlight it */
+  border-color: #007bff;
+  box-shadow: 0 12px 24px rgba(0, 123, 255, 0.15);
+}
+
+/* 3. Keep the inner form clean */
+#bookForm {
+  outline: none;
+}
