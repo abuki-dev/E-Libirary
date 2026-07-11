@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../../src/styles/style.css" />
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+    <title>Recycle Bin</title>
+  </head>
+  <body class="admin-page">
+    <nav class="navbar">
+      <p class="nav-here"><strong>Recycle Bin</strong></p>
+      <div class="nav-links">
+        <a class="nav-btn" href="../../">Add Books</a>
+        <a class="nav-btn" href="../view/">View Books</a>
+        <a class="nav-btn nav-btn-bin nav-btn-active" href="../Trash/"
+          >Recycle Bin</a
+        >
+      </div>
+    </nav>
+    <table class="sort-table-header">
+      <thead>
+        <tr>
+          <th class="sort-th th-title" onclick="sortBy('title')">
+            <span class="sort-by-label">Sort by:</span> Title
+          </th>
+          <th class="sort-th th-author" onclick="sortBy('author')">Author</th>
+          <th class="sort-th th-edition" onclick="sortBy('edition')">
+            Edition
+          </th>
+          <th class="sort-th th-date" onclick="sortBy('date')">Published</th>
+          <th class="sort-th th-qty" onclick="sortBy('quantity')">Quantity</th>
+          <th class="sort-actions-label">Actions</th>
+        </tr>
+      </thead>
+    </table>
+
+    <!-- Your dynamic container continues directly below -->
+    <div id="container">
+      <!-- Live Book Card Element Structure Remains Completely Untouched -->
+      <div class="Bookcard" book-id="1">
+        <h2 class="title">Be Strong</h2>
+        <span class="author">Abubeker</span>
+        <span class="pulbish_date">2026-07-09</span>
+        <span class="edition">2</span>
+        <span class="quantity">1</span>
+        <button update="">Restore</button>
+        <button delete="">Delete</button>
+      </div>
+    </div>
+  </body>
+</html>
