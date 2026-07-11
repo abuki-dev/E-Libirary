@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" id="trash">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
     <title>Recycle Bin</title>
   </head>
-  <body class="admin-page">
+  <body class="admin-page" onload="display_Books()">
     <nav class="navbar">
       <p class="nav-here"><strong>Recycle Bin</strong></p>
       <div class="nav-links">
@@ -21,15 +21,13 @@
     <table class="sort-table-header">
       <thead>
         <tr>
-          <th class="sort-th th-title" onclick="sortBy('title')">
+          <th class="sort-th th-title" data-type="title">
             <span class="sort-by-label">Sort by:</span> Title
           </th>
-          <th class="sort-th th-author" onclick="sortBy('author')">Author</th>
-          <th class="sort-th th-edition" onclick="sortBy('edition')">
-            Edition
-          </th>
-          <th class="sort-th th-date" onclick="sortBy('date')">Published</th>
-          <th class="sort-th th-qty" onclick="sortBy('quantity')">Quantity</th>
+          <th class="sort-th th-author" data-type="author">Author</th>
+          <th class="sort-th th-edition" data-type="edition">Edition</th>
+          <th class="sort-th th-date" data-type="pulbish_date">Published</th>
+          <th class="sort-th th-qty" data-type="quantity">Quantity</th>
           <th class="sort-actions-label">Actions</th>
         </tr>
       </thead>
@@ -38,15 +36,7 @@
     <!-- Your dynamic container continues directly below -->
     <div id="container">
       <!-- Live Book Card Element Structure Remains Completely Untouched -->
-      <div class="Bookcard" book-id="1">
-        <h2 class="title">Be Strong</h2>
-        <span class="author">Abubeker</span>
-        <span class="pulbish_date">2026-07-09</span>
-        <span class="edition">2</span>
-        <span class="quantity">1</span>
-        <button update="">Restore</button>
-        <button delete="">Delete</button>
-      </div>
     </div>
+    <script src="../../src/js/main.js"></script>
   </body>
 </html>
