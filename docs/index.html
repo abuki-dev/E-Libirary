@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" id="root">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -79,17 +79,13 @@
       <table class="sort-table-header">
         <thead>
           <tr>
-            <th class="sort-th th-title" onclick="sortBy('title')">
+            <th class="sort-th th-title" data-type="string">
               <span class="sort-by-label">Sort by:</span> Title
             </th>
-            <th class="sort-th th-author" onclick="sortBy('author')">Author</th>
-            <th class="sort-th th-edition" onclick="sortBy('edition')">
-              Edition
-            </th>
-            <th class="sort-th th-date" onclick="sortBy('date')">Published</th>
-            <th class="sort-th th-qty" onclick="sortBy('quantity')">
-              Quantity
-            </th>
+            <th class="sort-th th-author" data-type="string">Author</th>
+            <th class="sort-th th-edition" data-type="number">Edition</th>
+            <th class="sort-th th-date" data-type="number">Published</th>
+            <th class="sort-th th-qty" data-type="number">Quantity</th>
             <th class="sort-actions-label">Actions</th>
           </tr>
         </thead>
