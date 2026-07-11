@@ -13,7 +13,7 @@
   --badge-pad: 5px 10px;
   --btn-pad: 8px 0;
   --head-track: 1px;
-  --edition-suffix: " Ed.";
+  --edition-suffix: "";
   --date-prefix: "📅 ";
   --qty-prefix: "Qty: ";
   --navy: #1a3050;
@@ -30,7 +30,7 @@
 body {
   margin: 0;
   padding: 24px 20px 40px;
-  background: #f8fafc;
+  background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   font-family: "Segoe UI", system-ui, sans-serif;
   color: var(--navy);
 }
@@ -74,7 +74,10 @@ body {
   border-radius: 6px;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .nav-btn:hover {
