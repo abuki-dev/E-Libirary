@@ -34,6 +34,41 @@ body {
   font-family: "Segoe UI", system-ui, sans-serif;
   color: var(--navy);
 }
+.alert {
+  padding: 15px;
+  border-radius: 4px;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  justify-self: center;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+  /* Smooth transition for any style changes (like hover) */
+  transition: all 0.3s ease-in-out;
+
+  /* Trigger the entry animation when the alert appears */
+  animation: slideIn 0.4s ease-out forwards;
+  margin-bottom: 10px;
+}
+
+/* Hover effect: Makes it lift up slightly and deepens the border */
+.alert:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.1);
+}
+
+/* Keyframes for the entry effect */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95); /* Starts slightly higher and smaller */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1); /* Lands perfectly in place */
+  }
+}
 
 .navbar {
   display: flex;
@@ -474,6 +509,10 @@ body {
   body {
     padding: 24px 12px;
   }
+  .alert {
+    max-width: 600px; /* Give it a solid maximum width on wide displays */
+    font-size: 16px; /* Full readable text size */
+  }
 }
 
 @media (max-width: 768px) {
@@ -497,6 +536,10 @@ body {
   }
   body {
     padding: 12px 6px;
+  }
+  .alert {
+    width: 85%; /* Leave a little comfort room on the sides */
+    font-size: 15px;
   }
   #bookForm {
     padding: 18px 16px 16px;
@@ -550,6 +593,11 @@ body {
   }
   body {
     padding: 8px 4px;
+  }
+  .alert {
+    width: 95%; /* Take up almost the full width of tiny screens */
+    font-size: 14px; /* Slightly smaller text so it doesn't crowd */
+    padding: 12px; /* Tighter padding */
   }
   .form-grid {
     grid-template-columns: 1fr;
