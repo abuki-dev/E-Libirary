@@ -21,12 +21,12 @@
 //2.1 Slide Bar for recently Added Books
 //2.2 finder on input at search Bar
 ////3.1 Recycle Bin Pannel recently Deeletd Books
-//3.2 restor the bock after dletion
-//3.3 self distruct onLoad
+////3.2 restor the bock after dletion
+////3.3 self distruct onLoad
 ////4.1 storages 2 diferent storages
 ////4.2 there must be default boks on the library
 
-//start
+////start
 ////Night 1 Do CRUD
 
 ////user cliced add Boock button
@@ -36,10 +36,15 @@
 //accept values then add to Boocks then store Back to LocalStorage
 //after save Call teh funtion Update The Grid View
 
-function createBookUi(
-  { Title, Author, Quantity, Edition, Published_Date, id },
-  restore,
-) {
+function createBookUi({
+  Title,
+  Author,
+  Quantity,
+  Edition,
+  Published_Date,
+  id,
+  Expinfo,
+}) {
   let container = document.getElementById("container");
 
   let curruntCard = document.createElement("div");
@@ -69,35 +74,34 @@ function createBookUi(
 
   let button = document.createElement("button");
   let remaining = document.createElement("span");
-
   let delteButoon = document.createElement("button");
 
-  if (restore) {
+  if (Expinfo) {
     button.toggleAttribute("restore");
     button.textContent = "Restore";
 
     remaining.classList.add("remaining");
-    remaining.textContent = "30 days left";
+    remaining.textContent = `${getDateRemaining(Expinfo)} Days left`;
 
     delteButoon.toggleAttribute("permanentDelete");
     delteButoon.textContent = "Clean";
+    curruntCard.append(remaining, button, delteButoon);
   } else {
     button.toggleAttribute("update");
     button.textContent = "Update";
 
     delteButoon.toggleAttribute("delete");
     delteButoon.textContent = "Delete";
+
+    curruntCard.append(button, delteButoon);
   }
 
-  curruntCard.append(
-    bookTitle,
-    bookAuthor,
-    bookPub_Date,
-    bookEditiion,
+  curruntCard.prepend(
     bookQuantity,
-    remaining,
-    button,
-    delteButoon,
+    bookEditiion,
+    bookPub_Date,
+    bookAuthor,
+    bookTitle,
   );
 
   container.append(curruntCard);
@@ -476,16 +480,6 @@ if (document.getElementById("users")) {
   }
 }
 
-//for the recycleBIN
-if (document.getElementById("trash")) {
-  function display_Books() {
-    let trash = localStorage.getItem("Recycle Bin") || "[]";
-    JSON.parse(trash).forEach((element) => {
-      createBookUi(element, true);
-    });
-  }
-}
-
 if (document.getElementById("root") || document.getElementById("trash")) {
   //first select the table headre using class name
   //add event listner to it
@@ -523,6 +517,53 @@ if (document.getElementById("root") || document.getElementById("trash")) {
       recycleBinRender(cliked.closest(".Bookcard"), false, true);
     }
   });
+
+  //first cerate funtion to give me the date and 10 days above  as DeletionDate and ExpDate
+  // when moving to the recle bin add this property as Expiration
+  // when resotoign remove this Property
+
+  function generateExpDate() {
+    //generate new date
+    //then generate exp date as string string
+    //set it as set exp tehen return
+    let datenow = new Date();
+    let expidate = new Date();
+    expidate.setDate(datenow.getDate() + 30);
+    return {
+      Deleted: datenow,
+      ExpDate: expidate,
+    };
+  }
+  function getDateRemaining({ Deleted, ExpDate }) {
+    let deleted = new Date(Deleted);
+    let expDate = new Date(ExpDate);
+    return (expDate - deleted) / (1000 * 60 * 60 * 24);
+  }
+
+  function removeExpiredeBooks() {
+    let trash = localStorage.getItem("Recycle Bin") || "[]";
+    let array_of_Deleted = JSON.parse(trash);
+
+    array_of_Deleted.forEach(({ Expinfo }, index) => {
+      if (checkExpired(Expinfo)) {
+        array_of_Deleted.splice(index, 1);
+      }
+    });
+
+    localStorage.setItem("Recycle Bin", JSON.stringify(array_of_Deleted));
+
+    array_of_Deleted.forEach((element) => {
+      createBookUi(element);
+    });
+    return;
+  }
+
+  //chek wether the book expired using the Delated date an expird date
+  function checkExpired({ Deleted, ExpDate }) {
+    let deletedDate = new Date(Deleted);
+    let expiridate = new Date(ExpDate);
+    return expiridate - deletedDate >= 0 ? false : true;
+  }
 }
 
 function sortBookView(dataType) {
@@ -558,7 +599,7 @@ function sortBookView(dataType) {
 //find the item that is cliked on the storage
 //splice the boock from storage uing find indesx
 //add the founded book to the recycle binn
-//? self distruct logic soon
+//self distruct logic soon
 
 function recycleBinRender(clikedCard, isPermanentDelete, isRestore) {
   let bookId = clikedCard.getAttribute("book-id");
@@ -573,13 +614,14 @@ function recycleBinRender(clikedCard, isPermanentDelete, isRestore) {
       return id == bookId;
     });
     if (isRestore) {
+      delete booktoRestore.Expinfo;
       array_Of_Books.push(booktoRestore);
     }
-    let idx_todelet_torestore = array_of_Deleted.findIndex(({ id }) => {
+    let idx_todelet_or_torestore = array_of_Deleted.findIndex(({ id }) => {
       return id == bookId;
     });
 
-    array_of_Deleted.splice(idx_todelet_torestore, 1);
+    array_of_Deleted.splice(idx_todelet_or_torestore, 1);
     clikedCard.remove();
 
     localStorage.setItem("Recycle Bin", JSON.stringify(array_of_Deleted));
@@ -599,6 +641,7 @@ function recycleBinRender(clikedCard, isPermanentDelete, isRestore) {
   });
 
   array_Of_Books.splice(indexofBook, 1);
+  bookToDelete.Expinfo = generateExpDate();
 
   //after removing teh currunt book let at atorage let us push to recycle bin
 
