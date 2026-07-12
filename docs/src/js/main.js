@@ -457,16 +457,16 @@ if (document.getElementById("users")) {
       "DES",
     ];
     const bookBackgrounds = [
-      "#0F2C1D", // 1. Deep Forest Green (Classic textbook)
-      "#1A2536", // 2. Midnight Blue (Professional & deep)
-      "#2C1E3D", // 3. Dark Plum/Purple (Elegant & creative)
-      "#1E1E1E", // 4. Charcoal Black (Sleek minimalist)
-      "#3B2314", // 5. Dark Chocolate Brown (Warm & vintage)
-      "#2E3B34", // 6. Muted Sage/Slate Green (Soft modern)
-      "#2B1A1A", // 7. Deep Burgundy/Maroon (Rich & bold)
-      "#12353A", // 8. Dark Deep Teal (Modern & academic)
-      "#4A2E2B", // 9. Warm Terracotta/Rust (Earthy & unique)
-      "#252830", // 10. Cool Slate Gray (Clean & tech-focused)
+      "#767309ff", // 1. Deep Forest Green (Classic textbook)
+      "#718bb1ff", // 2. Midnight Blue (Professional & deep)
+      "#675695ff", // 3. Dark Plum/Purple (Elegant & creative)
+      "#65366aff", // 4. Charcoal Black (Sleek minimalist)
+      "#7a5d1fff", // 5. Dark Chocolate Brown (Warm & vintage)
+      "#696b6aff", // 6. Muted Sage/Slate Green (Soft modern)
+      "#6c97a3ff", // 7. Deep Burgundy/Maroon (Rich & bold)
+      "#225f69ff", // 8. Dark Deep Teal (Modern & academic)
+      "#784e49ff", // 9. Warm Terracotta/Rust (Earthy & unique)
+      "#5b6173ff", // 10. Cool Slate Gray (Clean & tech-focused)
     ];
 
     let bookCard = document.createElement("div");
