@@ -184,6 +184,8 @@ if (document.getElementById("root")) {
     localStorage.setItem("library_books", JSON.stringify(array_Of_Books));
 
     newBook.reset();
+    //After addig new book sort teh view
+    sortBookView("title");
 
     return;
   }
@@ -242,6 +244,7 @@ if (document.getElementById("root")) {
     JSON.parse(books).forEach((Bookitems) => {
       createBookUi(Bookitems);
     });
+    sortBookView("title");
     return;
   }
 
@@ -435,6 +438,7 @@ if (document.getElementById("users")) {
     JSON.parse(books).forEach((element) => {
       container.append(createViewUI(element));
     });
+    sortBookView("title");
   }
   function createViewUI({ Author, Title, Edition, Published_Date, id }) {
     let [year, month] = Published_Date.split("-");
@@ -516,6 +520,7 @@ if (document.getElementById("root") || document.getElementById("trash")) {
     } else if (cliked.hasAttribute("restore")) {
       recycleBinRender(cliked.closest(".Bookcard"), false, true);
     }
+    sortBookView("title");
   });
 
   //first cerate funtion to give me the date and 10 days above  as DeletionDate and ExpDate
