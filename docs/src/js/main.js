@@ -72,8 +72,9 @@ function createBookUi(
   if (restore) {
     button.toggleAttribute("restore");
     button.textContent = "Restore";
-    remaining.toggleAttribute("remaining");
-    remaining.textContent = "remining 30 days";
+
+    remaining.classList.add("remaining");
+    remaining.textContent = "30 days left";
   } else {
     button.toggleAttribute("update");
     button.textContent = "Update";
@@ -89,6 +90,7 @@ function createBookUi(
     bookPub_Date,
     bookEditiion,
     bookQuantity,
+    remaining,
     button,
     delteButoon,
   );
