@@ -406,7 +406,12 @@ body {
   background: #e0f2fe;
   color: #0369a1;
 }
-
+.Bookcard .remaining {
+  grid-column: 6;
+  font-size: var(--fs-meta);
+  color: #ff5722;
+  margin-left: 4px;
+}
 .Bookcard .quantity::before {
   content: var(--qty-prefix);
   font-weight: 500;
