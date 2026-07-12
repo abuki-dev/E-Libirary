@@ -69,20 +69,25 @@ function createBookUi(
 
   let button = document.createElement("button");
   let remaining = document.createElement("span");
+
+  let delteButoon = document.createElement("button");
+
   if (restore) {
     button.toggleAttribute("restore");
     button.textContent = "Restore";
 
     remaining.classList.add("remaining");
     remaining.textContent = "30 days left";
+
+    delteButoon.toggleAttribute("permanentDelete");
+    delteButoon.textContent = "Clean";
   } else {
     button.toggleAttribute("update");
     button.textContent = "Update";
-  }
 
-  let delteButoon = document.createElement("button");
-  delteButoon.toggleAttribute("delete");
-  delteButoon.textContent = "Delete";
+    delteButoon.toggleAttribute("delete");
+    delteButoon.textContent = "Delete";
+  }
 
   curruntCard.append(
     bookTitle,
@@ -106,15 +111,17 @@ if (document.getElementById("root")) {
     event.stopImmediatePropagation();
     event.preventDefault();
     const BOOKS = localStorage.getItem("library_books") || "[]";
+    let recybleBIn = localStorage.getItem("Recycle Bin") || "[]";
+
     if (book_Form.hasAttribute("updating")) {
       //do updte funtion here
-      updateThenstore(book_Form, BOOKS);
+      updateThenstore(book_Form, BOOKS, recybleBIn);
     } else {
-      storeNewBook(book_Form, BOOKS);
+      storeNewBook(book_Form, BOOKS, recybleBIn);
     }
   });
 
-  function storeNewBook(newBook, BOOKS) {
+  function storeNewBook(newBook, BOOKS, recybleBIn) {
     let author = newBook.querySelector(".author");
     let title = newBook.querySelector(".title");
     let pub_date = newBook.querySelector(".pulbish_date");
@@ -122,18 +129,31 @@ if (document.getElementById("root")) {
     let edition = newBook.querySelector(".edition");
 
     let array_Of_Books = JSON.parse(BOOKS);
+    let arrayOf_Recyle = JSON.parse(recybleBIn);
 
     //let us Use foreach to chek duplicate Titl+Author+Eition using find
     // if Founded add currunt quantity then toggle isexist
     //else if not exist creat new boock then store
 
-    let isDuplicate = array_Of_Books.find(({ Title, Author, Edition }) => {
-      return (
-        Title == title.value &&
-        Author == author.value &&
-        Edition == edition.value
-      );
-    });
+    let isDuplicate = chekWether_Exists(
+      array_Of_Books,
+      title.value,
+      author.value,
+      edition.value,
+    );
+
+    //let Use chek also if it is on recycle bin
+    let isOnRecycleBin = chekWether_Exists(
+      arrayOf_Recyle,
+      title.value,
+      author.value,
+      edition.value,
+    );
+
+    if (isOnRecycleBin) {
+      alert(`The book ${title.value} is on recycle Bin try To Restore It`);
+      return;
+    }
 
     if (isDuplicate) {
       isDuplicate.Quantity += +quantity.value;
@@ -149,7 +169,7 @@ if (document.getElementById("root")) {
         edition.value,
       );
 
-      book.id = generateId(array_Of_Books) || 1;
+      book.id = generateId(array_Of_Books, arrayOf_Recyle);
       addToRecent(book);
       //cereating new Book cared
       createBookUi(book);
@@ -174,15 +194,20 @@ if (document.getElementById("root")) {
     };
   }
 
-  function generateId(books) {
+  function generateId(books, recybleBIn) {
     //find the max id for currunt boock ysing reduce
     //compare curunt value e=with max usin gmaths max
     //return tis for next iteration
     //after all return +1 for the id of new book
+    //the id must be generated form recyclebin also
+    let maxBin_Id = recybleBIn.reduce((maxId, { id }) => {
+      return Math.max(maxId, id);
+    }, 0);
+
     return (
-      books.reduce((maxId, { id }) => {
-        return Math.max(maxId, id);
-      }, 0) + 1
+      books.reduce((maxBin_Id, { id }) => {
+        return Math.max(maxBin_Id, id);
+      }, maxBin_Id) + 1
     );
   }
 
@@ -222,20 +247,6 @@ if (document.getElementById("root")) {
   ////find the closest bookcard
   ////then  find the parents chidern tiltle autor and soson then display them at the form
 
-  document.getElementById("container").addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    let cliked = event.target;
-    console.log(cliked.tagName);
-    if (cliked.tagName != "BUTTON") return;
-
-    if (cliked.hasAttribute("update")) {
-      updateBookinfo(cliked.closest(".Bookcard"));
-    } else if (cliked.hasAttribute("delete")) {
-      recycleBinRender(cliked.closest(".Bookcard"));
-    }
-  });
-
   function updateBookinfo(bookCard) {
     let emptyForm = document.getElementById("bookForm");
     emptyForm.toggleAttribute("updating");
@@ -267,7 +278,7 @@ if (document.getElementById("root")) {
     return;
   }
 
-  function updateThenstore(boockForm, BOOKS) {
+  function updateThenstore(boockForm, BOOKS, RecycleBins) {
     //first get attribute book id
     //parse arraysData
     //then filter out at the Book from  parsed array using the id
@@ -286,6 +297,19 @@ if (document.getElementById("root")) {
     let pub_date = boockForm.querySelector(".pulbish_date");
     let quantity = boockForm.querySelector(".quantity");
     let edition = boockForm.querySelector(".edition");
+
+    let isOnRecycleBin = chekWether_Exists(
+      JSON.parse(RecycleBins),
+      title.value,
+      author.value,
+      edition.value,
+    );
+
+    if (isOnRecycleBin) {
+      alert(`The book ${title.value} is on recycle Bin try To Restore It`);
+      boockForm.reset();
+      return;
+    }
 
     bookToUpdate.Author = author.value;
     bookToUpdate.Title = title.value;
@@ -378,46 +402,15 @@ if (document.getElementById("root")) {
     return;
   }
 
-  //recycle Bin at local storage
-  //when funtion called
-  //get deleted books
-  //get also the lobraribooks
-  //find the item that is cliked on the storage
-  //splice the boock from storage uing find indesx
-  //add the founded book to the recycle binn
-  //? self distruct logic soon
-
-  function recycleBinRender(clikedCard) {
-    let bookId = clikedCard.getAttribute("book-id");
-    let recyleBinBooks = localStorage.getItem("Recycle Bin") || "[]";
-    let libraryBooks = localStorage.getItem("library_books") || "[]";
-
-    let array_Of_Books = JSON.parse(libraryBooks);
-    let array_of_Deleted = JSON.parse(recyleBinBooks);
-
-    let bookToDelete = array_Of_Books.find(({ id }) => {
-      return id == bookId;
+  //Cheking Duplicated BOOKS
+  function chekWether_Exists(array_Of_Books, title, author, edition) {
+    return array_Of_Books.find(({ Title, Author, Edition }) => {
+      return (
+        Title == correctCase(title) &&
+        Author == correctCase(author) &&
+        Edition == edition
+      );
     });
-
-    //? here if the bbok to delete is not founded alert message telling teh usre to refresh
-    //? set self distract later now just store to recycle bin
-    let indexofBook = array_Of_Books.findIndex(({ id }) => {
-      return id == bookId;
-    });
-
-    array_Of_Books.splice(indexofBook, 1);
-
-    //after removing teh currunt book let at atorage let us push to recycle bin
-
-    array_of_Deleted.unshift(bookToDelete);
-
-    //now let us store back to storage and remove teh card cliked
-
-    localStorage.setItem("library_books", JSON.stringify(array_Of_Books));
-    localStorage.setItem("Recycle Bin", JSON.stringify(array_of_Deleted));
-
-    clikedCard.remove();
-    return;
   }
 }
 //slef destruct
@@ -511,6 +504,25 @@ if (document.getElementById("root") || document.getElementById("trash")) {
 
     sortBookView(type);
   });
+
+  document.getElementById("container").addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    let cliked = event.target;
+    if (cliked.tagName != "BUTTON") return;
+
+    if (cliked.hasAttribute("update")) {
+      //main book ading page
+      updateBookinfo(cliked.closest(".Bookcard"));
+    } else if (cliked.hasAttribute("delete")) {
+      recycleBinRender(cliked.closest(".Bookcard"));
+    } else if (cliked.hasAttribute("permanentDelete")) {
+      //if we are on recycle bin
+      recycleBinRender(cliked.closest(".Bookcard"), true);
+    } else if (cliked.hasAttribute("restore")) {
+      recycleBinRender(cliked.closest(".Bookcard"), false, true);
+    }
+  });
 }
 
 function sortBookView(dataType) {
@@ -537,4 +549,66 @@ function sortBookView(dataType) {
   }
 
   container.append(...arrayfromCards);
+}
+
+//recycle Bin at local storage
+//when funtion called
+//get deleted books
+//get also the lobraribooks
+//find the item that is cliked on the storage
+//splice the boock from storage uing find indesx
+//add the founded book to the recycle binn
+//? self distruct logic soon
+
+function recycleBinRender(clikedCard, isPermanentDelete, isRestore) {
+  let bookId = clikedCard.getAttribute("book-id");
+  let recyleBinBooks = localStorage.getItem("Recycle Bin") || "[]";
+  let libraryBooks = localStorage.getItem("library_books") || "[]";
+
+  let array_Of_Books = JSON.parse(libraryBooks);
+  let array_of_Deleted = JSON.parse(recyleBinBooks);
+
+  if (isPermanentDelete || isRestore) {
+    let booktoRestore = array_of_Deleted.find(({ id }) => {
+      return id == bookId;
+    });
+    if (isRestore) {
+      array_Of_Books.push(booktoRestore);
+    }
+    let idx_todelet_torestore = array_of_Deleted.findIndex(({ id }) => {
+      return id == bookId;
+    });
+
+    array_of_Deleted.splice(idx_todelet_torestore, 1);
+    clikedCard.remove();
+
+    localStorage.setItem("Recycle Bin", JSON.stringify(array_of_Deleted));
+    localStorage.setItem("library_books", JSON.stringify(array_Of_Books));
+
+    return;
+  }
+
+  let bookToDelete = array_Of_Books.find(({ id }) => {
+    return id == bookId;
+  });
+
+  //? here if the bbok to delete is not founded alert message telling teh usre to refresh
+  //? set self distract later now just store to recycle bin
+  let indexofBook = array_Of_Books.findIndex(({ id }) => {
+    return id == bookId;
+  });
+
+  array_Of_Books.splice(indexofBook, 1);
+
+  //after removing teh currunt book let at atorage let us push to recycle bin
+
+  array_of_Deleted.unshift(bookToDelete);
+
+  //now let us store back to storage and remove teh card cliked
+
+  localStorage.setItem("library_books", JSON.stringify(array_Of_Books));
+  localStorage.setItem("Recycle Bin", JSON.stringify(array_of_Deleted));
+
+  clikedCard.remove();
+  return;
 }
