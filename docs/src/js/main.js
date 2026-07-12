@@ -155,7 +155,7 @@ if (document.getElementById("root")) {
     );
 
     if (isOnRecycleBin) {
-      alert(`The book ${title.value} is on recycle Bin try To Restore It`);
+      showNotification(title.value);
       return;
     }
 
@@ -419,6 +419,15 @@ if (document.getElementById("root")) {
       );
     });
   }
+  function showNotification(tiltle) {
+    let notification = document.getElementById("notification");
+
+    notification.innerHTML = `Error  Book <strong>${tiltle}</strong> Exists in recycle Bin`;
+    notification.toggleAttribute("hidden");
+    setTimeout(() => {
+      notification.toggleAttribute("hidden");
+    }, 3000);
+  }
 }
 //slef destruct
 //at books set peroperies to date now
@@ -560,6 +569,7 @@ if (document.getElementById("root") || document.getElementById("trash")) {
     array_of_Deleted.forEach((element) => {
       createBookUi(element);
     });
+    sortBookView("remaining");
     return;
   }
 
@@ -576,7 +586,7 @@ function sortBookView(dataType) {
   let allcards = container.querySelectorAll(".Bookcard");
   let arrayfromCards = Array.from(allcards);
 
-  if (["author", "title", "pulbish_date"].includes(dataType)) {
+  if (["author", "title", "pulbish_date", "remaining"].includes(dataType)) {
     //sort values as string
     arrayfromCards.sort((a, b) => {
       return a.querySelector(`.${dataType}`).textContent >
@@ -595,6 +605,7 @@ function sortBookView(dataType) {
   }
 
   container.append(...arrayfromCards);
+  return true;
 }
 
 //recycle Bin at local storage
