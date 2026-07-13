@@ -256,7 +256,8 @@ if (document.getElementById("root")) {
 
   function updateBookinfo(bookCard) {
     let emptyForm = document.getElementById("bookForm");
-    emptyForm.toggleAttribute("updating");
+    if (!emptyForm.hasAttribute("updating"))
+      emptyForm.toggleAttribute("updating");
     //which one beter filetr out the boock cliked update since its memoryreference the orginal is updated
     //or insert the book agian then after update fiind the update  still we have to filter
 
@@ -355,6 +356,7 @@ if (document.getElementById("root")) {
   }
 
   function correctCase(text) {
+    text = text.toLowerCase();
     let ifarray = text.split(" ").reduce((arr, element) => {
       console.log(element);
       element = element.at(0).toUpperCase() + element.slice(1);
