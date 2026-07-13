@@ -550,10 +550,10 @@ if (document.getElementById("root") || document.getElementById("trash")) {
       ExpDate: expidate,
     };
   }
-  function getDateRemaining({ Deleted, ExpDate }) {
-    let deleted = new Date(Deleted);
+  function getDateRemaining({ ExpDate }) {
+    let date_Now = new Date();
     let expDate = new Date(ExpDate);
-    return (expDate - deleted) / (1000 * 60 * 60 * 24);
+    return ((expDate - date_Now) / (1000 * 60 * 60 * 24)).toFixed();
   }
 
   function removeExpiredeBooks() {
@@ -576,10 +576,10 @@ if (document.getElementById("root") || document.getElementById("trash")) {
   }
 
   //chek wether the book expired using the Delated date an expird date
-  function checkExpired({ Deleted, ExpDate }) {
-    let deletedDate = new Date(Deleted);
+  function checkExpired({ ExpDate }) {
+    let currunt_date = new Date();
     let expiridate = new Date(ExpDate);
-    return expiridate - deletedDate >= 0 ? false : true;
+    return expiridate - currunt_date >= 0 ? false : true;
   }
 }
 
