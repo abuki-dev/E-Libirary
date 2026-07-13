@@ -132,6 +132,11 @@ if (document.getElementById("root")) {
     let quantity = newBook.querySelector(".quantity");
     let edition = newBook.querySelector(".edition");
 
+    if (validateForm(author.value, title.value)) {
+      showNotification("Invalid Input Detected Try Again");
+      return;
+    }
+
     let array_Of_Books = JSON.parse(BOOKS);
     let arrayOf_Recyle = JSON.parse(recybleBIn);
 
@@ -230,7 +235,14 @@ if (document.getElementById("root")) {
     localStorage.setItem("recently_added", JSON.stringify(array_of_recent));
     return;
   }
-
+  function validateForm(author, title) {
+    //if the values include tags or aor the value is empty
+    //if this returned true wecan continue
+    //if false show message and resete
+    author = author.trim();
+    title = title.trim();
+    return !author || !title;
+  }
   ////Display
 
   ////fisrt get the Books passed to us
@@ -306,6 +318,11 @@ if (document.getElementById("root")) {
     let quantity = boockForm.querySelector(".quantity");
     let edition = boockForm.querySelector(".edition");
 
+    if (validateForm(author.value, title.value)) {
+      showNotification("Invalid Input Detected Try Again");
+      return;
+    }
+
     let isOnRecycleBin = chekWether_Exists(
       JSON.parse(RecycleBins),
       title.value,
@@ -319,8 +336,8 @@ if (document.getElementById("root")) {
       return;
     }
 
-    bookToUpdate.Author = author.value;
-    bookToUpdate.Title = title.value;
+    bookToUpdate.Author = correctCase(author.value);
+    bookToUpdate.Title = correctCase(title.value);
     bookToUpdate.Edition = edition.value;
     bookToUpdate.Quantity = +quantity.value;
     bookToUpdate.Published_Date = pub_date.value;
@@ -356,17 +373,17 @@ if (document.getElementById("root")) {
   }
 
   function correctCase(text) {
-    text = text.toLowerCase();
+    text = text.toLowerCase().trim();
+    if (!text) return false;
     let ifarray = text.split(" ").reduce((arr, element) => {
-      console.log(element);
+      //
       element = element.at(0).toUpperCase() + element.slice(1);
 
       arr.push(element);
 
       return arr;
     }, []);
-
-    return ifarray.join(" ");
+    return (text = ifarray.join(" "));
   }
 
   // // Things to fix
@@ -424,7 +441,7 @@ if (document.getElementById("root")) {
   function showNotification(tiltle) {
     let notification = document.getElementById("notification");
 
-    notification.innerHTML = `Error  Book <strong>${tiltle}</strong> Exists in recycle Bin`;
+    notification.innerHTML = `${tiltle}`;
     notification.toggleAttribute("hidden");
     setTimeout(() => {
       notification.toggleAttribute("hidden");
