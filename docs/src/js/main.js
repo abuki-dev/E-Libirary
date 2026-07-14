@@ -160,7 +160,7 @@ if (document.getElementById("root")) {
     );
 
     if (isOnRecycleBin) {
-      showNotification(title.value);
+      showNotification(`Book ${title.value} is on recycle bin try rerstore`);
       return;
     }
 
