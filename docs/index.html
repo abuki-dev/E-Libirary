@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" id="root">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./src/styles/style.css" />
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+    <title>Book Management</title>
+  </head>
+  <body class="manage-page" onload="(display_Books(), limitFormDate())">
+    <nav class="navbar">
+      <p class="nav-here"><strong>Add Books</strong></p>
+      <div class="nav-links">
+        <a class="nav-btn nav-btn-active" href="./">Add Books</a>
+        <a class="nav-btn" href="./pages/view/">View Books</a>
+        <a class="nav-btn nav-btn-bin" href="./pages/Trash/">Recycle Bin</a>
+      </div>
+    </nav>
+    <div class="alert" id="notification" hidden></div>
+    <div class="form-card">
+      <h2 class="form-title">Add New Book</h2>
+      <form action="" tabindex="-1" id="bookForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for=".title">Title</label>
+            <input
+              class="title"
+              type="text"
+              required
+              placeholder="Enter title"
+              id=".title"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for=".author">Author</label>
+            <input
+              class="author"
+              type="text"
+              required
+              placeholder="Enter author name"
+              id=".author"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for=".Edition">Edition</label>
+            <input
+              class="edition"
+              type="number"
+              placeholder="Enter edition"
+              id=".Edition"
+              min="1"
+              max="100"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for=".quantity">Quantity</label>
+            <input
+              class="quantity"
+              required
+              min="1"
+              max="1000"
+              type="number"
+              placeholder="Enter quantity"
+              id=".quantity"
+            />
+          </div>
+
+          <div class="form-group full-width">
+            <label for=".date">Published Date</label>
+            <input class="pulbish_date" type="date" required id=".date" />
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Done</button>
+      </form>
+    </div>
+
+    <div class="book-list-shell">
+      <table class="sort-table-header">
+        <thead>
+          <tr>
+            <th class="sort-th th-title" data-type="title">
+              <span class="sort-by-label">Sort by:</span> Title
+            </th>
+            <th class="sort-th th-author" data-type="author">Author</th>
+            <th class="sort-th th-edition" data-type="edition">Edition</th>
+            <th class="sort-th th-date" data-type="pulbish_date">Published</th>
+            <th class="sort-th th-qty" data-type="quantity">Quantity</th>
+            <th class="sort-actions-label">Actions</th>
+          </tr>
+        </thead>
+      </table>
+
+      <div id="container"></div>
+    </div>
+
+    <script src="./src/js/main.js"></script>
+  </body>
+</html>

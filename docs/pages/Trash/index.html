@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" id="trash">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../../src/styles/style.css" />
+    <link rel="stylesheet" href="../../src/styles/recycle.css" />
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+    <title>Recycle Bin</title>
+  </head>
+  <body class="admin-page" onload="removeExpiredeBooks()">
+    <nav class="navbar">
+      <p class="nav-here"><strong>Recycle Bin</strong></p>
+      <div class="nav-links">
+        <a class="nav-btn" href="../../">Add Books</a>
+        <a class="nav-btn" href="../view/">View Books</a>
+        <a class="nav-btn nav-btn-bin nav-btn-active" href="../Trash/"
+          >Recycle Bin</a
+        >
+      </div>
+    </nav>
+    <table class="sort-table-header">
+      <thead>
+        <tr>
+          <th class="sort-th th-title" data-type="title">
+            <span class="sort-by-label">Sort by:</span> Title
+          </th>
+          <th class="sort-th th-author" data-type="author">Author</th>
+          <th class="sort-th th-edition" data-type="edition">Edition</th>
+          <th class="sort-th th-date" data-type="pulbish_date">Published</th>
+          <th class="sort-th th-qty" data-type="quantity">Quantity</th>
+          <th class="sort-actions-label">Actions</th>
+        </tr>
+      </thead>
+    </table>
+
+    <!-- Your dynamic container continues directly below -->
+    <div id="container">
+      <!-- Live Book Card Element Structure Remains Completely Untouched -->
+    </div>
+    <script src="../../src/js/main.js"></script>
+  </body>
+</html>
